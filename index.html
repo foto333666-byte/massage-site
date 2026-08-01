@@ -893,9 +893,8 @@
             <div class="booking-form fade-in" id="bookingFormWrapper">
                 <form id="bookingForm" action="https://formsubmit.co/foto333666@rambler.ru" method="POST">
                     <input type="hidden" name="_subject" value="Новая заявка на массаж с сайта">
-                    <input type="hidden" name="_captcha" value="false">
                     <input type="hidden" name="_template" value="table">
-                    <input type="hidden" name="_next" value="#">
+                    <input type="hidden" name="_next" value="https://foto333666-byte.github.io/massage-site/">
                     <h3>Заполните форму</h3>
                     <p class="form-subtitle">Все поля обязательны</p>
                     <div class="form-group">
@@ -1163,33 +1162,15 @@
     const formSuccess = document.getElementById('formSuccess');
     if (bookingForm) {
         bookingForm.addEventListener('submit', function(e) {
-            e.preventDefault();
-            const formData = new FormData(bookingForm);
-            const ajaxUrl = bookingForm.action.replace('formsubmit.co/', 'formsubmit.co/ajax/');
-            fetch(ajaxUrl, {
-                method: 'POST',
-                body: formData,
-                headers: { 'Accept': 'application/json' }
-            })
-            .then(r => r.json())
-            .then(data => {
-                if (data.success === 'true') {
-                    bookingForm.style.display = 'none';
-                    formSuccess.classList.add('visible');
-                } else {
-                    throw new Error(data.message || 'Form submission failed');
-                }
-            })
-            .catch(() => {
-                const name = formData.get('Имя') || '';
-                const phone = formData.get('Телефон') || '';
-                const service = formData.get('Услуга') || '';
-                const date = formData.get('Дата и время') || '';
-                const place = formData.get('Место') || '';
-                const comment = formData.get('Комментарий') || '';
-                const body = `Заявка на массаж:%0AИмя: ${name}%0AТелефон: ${phone}%0AУслуга: ${service}%0AДата: ${date}%0AМесто: ${place}%0AКомментарий: ${comment}`;
-                window.location.href = `mailto:foto333666@rambler.ru?subject=Заявка на массаж&body=${body}`;
-            });
+            // Обычная отправка формы — FormSubmit сам обработает POST
+            // Показываем индикатор загрузки
+            const btn = bookingForm.querySelector('button[type="submit"]');
+            if (btn) {
+                btn.textContent = 'Отправка...';
+                btn.disabled = true;
+            }
+            // Форма отправится нативно (не preventDefault)
+            // _next перенаправит обратно на сайт
         });
     }
 
