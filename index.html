@@ -1165,13 +1165,20 @@
         bookingForm.addEventListener('submit', function(e) {
             e.preventDefault();
             const formData = new FormData(bookingForm);
-            fetch(bookingForm.action, {
+            const ajaxUrl = bookingForm.action.replace('formsubmit.co/', 'formsubmit.co/ajax/');
+            fetch(ajaxUrl, {
                 method: 'POST',
-                body: formData
+                body: formData,
+                headers: { 'Accept': 'application/json' }
             })
-            .then(() => {
-                bookingForm.style.display = 'none';
-                formSuccess.classList.add('visible');
+            .then(r => r.json())
+            .then(data => {
+                if (data.success === 'true') {
+                    bookingForm.style.display = 'none';
+                    formSuccess.classList.add('visible');
+                } else {
+                    throw new Error(data.message || 'Form submission failed');
+                }
             })
             .catch(() => {
                 const name = formData.get('Имя') || '';
